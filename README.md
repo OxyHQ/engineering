@@ -1,48 +1,101 @@
-# oxy-dev-config
+# engineering
 
-Centralized Claude Code configuration for the Oxy organization.
+Centralized [Claude Code](https://claude.ai/claude-code) configuration for the Oxy organization. One repo, one install — every Oxy developer gets the same engineering standards automatically.
+
+## Prerequisites
+
+- [Claude Code](https://claude.ai/claude-code) installed
+- `sudo` access (for org-level config)
+
+## Setup
+
+```bash
+git clone https://github.com/OxyHQ/engineering.git
+cd engineering
+./install.sh
+```
+
+To install only org standards (without overwriting your personal config):
+
+```bash
+./install.sh --org-only
+```
 
 ## Structure
 
 ```
-oxy-dev-config/
+engineering/
 ├── org/CLAUDE.md        # Org-wide standards → /etc/claude-code/CLAUDE.md
-├── personal/CLAUDE.md   # Personal defaults → ~/.claude/CLAUDE.md
+├── personal/CLAUDE.md   # Personal defaults  → ~/.claude/CLAUDE.md
 ├── install.sh           # One-command setup
 └── README.md
 ```
 
-## How it works
+## How It Works
 
 Claude Code loads configuration from three layers (highest priority first):
 
 | Layer | Location | Scope |
 |-------|----------|-------|
-| Managed policy | `/etc/claude-code/CLAUDE.md` | All projects, all users on machine. Cannot be excluded. |
-| User | `~/.claude/CLAUDE.md` | All projects for this user. |
+| Managed policy | `/etc/claude-code/CLAUDE.md` (Linux) or `/Library/Application Support/ClaudeCode/CLAUDE.md` (macOS) | All projects, all users on machine. Cannot be excluded. |
+| User | `~/.claude/CLAUDE.md` | All projects for this user. Personal preferences. |
 | Project | `./CLAUDE.md` in repo root | That project only. Committed to git with the project. |
 
-The **org file** contains shared engineering standards (code quality, TypeScript, React, infrastructure conventions). Every Oxy developer gets these automatically.
-
-The **personal file** contains individual workflow preferences. Developers can customize their own copy.
-
-## Setup
-
-```bash
-git clone git@github.com:OxyHQ/oxy-dev-config.git
-cd oxy-dev-config
-chmod +x install.sh
-./install.sh
-```
+- **`org/CLAUDE.md`** — Shared engineering standards: code quality, TypeScript, React, security, infrastructure conventions. Deployed to the managed policy location. Every Oxy developer gets these and they cannot be excluded.
+- **`personal/CLAUDE.md`** — Sensible defaults for individual workflow preferences. Developers can customize their own copy after install.
 
 ## Updating
 
-After pulling changes:
+Pull the latest and re-run:
 
 ```bash
+cd engineering
+git pull
 ./install.sh
 ```
 
-## Adding project-level config
+## Adding Project-Level Config
 
-For project-specific instructions (how to run, test, deploy), add a `CLAUDE.md` to that repo's root. It will be layered on top of the org and personal configs automatically.
+Each Oxy repo can have its own `CLAUDE.md` at the repo root for project-specific instructions. This is layered on top of org and personal configs automatically.
+
+A good project-level `CLAUDE.md` should cover:
+
+- What the project does (one-liner)
+- How to install dependencies and run locally
+- How to run tests
+- Key architecture decisions specific to this project
+- Any project-specific conventions that differ from org standards
+
+Example:
+
+```markdown
+# Mention
+
+Real-time social mention tracking service.
+
+## Development
+
+- `npm install` to install dependencies
+- `npm run dev` to start the development server
+- `npm test` to run the test suite
+
+## Architecture
+
+- Express API server with MongoDB (see org standards for DB naming)
+- WebSocket layer for real-time mention delivery
+- Redis for caching and pub/sub
+```
+
+## Uninstall
+
+```bash
+sudo rm /etc/claude-code/CLAUDE.md        # Linux
+# sudo rm "/Library/Application Support/ClaudeCode/CLAUDE.md"  # macOS
+rm ~/.claude/CLAUDE.md
+```
+
+## Contributing
+
+1. Edit the relevant file in `org/` or `personal/`
+2. Open a PR with a clear description of what changed and why
+3. After merge, all developers should `git pull && ./install.sh`

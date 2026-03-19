@@ -1,6 +1,6 @@
 # Oxy Engineering Standards
 
-This file is deployed to `/etc/claude-code/CLAUDE.md` and applies to all Oxy projects automatically. It cannot be excluded by individual developers.
+This file is deployed to the managed policy location and applies to all Oxy projects automatically. It cannot be excluded by individual developers.
 
 ## Code Quality
 
@@ -14,6 +14,16 @@ Oxy serves billions of users. All code must be professional, production-grade, a
 - Be mindful of algorithmic complexity, unnecessary allocations, and redundant operations. Performance matters at our scale.
 - No TODO/FIXME/HACK comments as a substitute for doing the work properly now.
 - Follow established patterns in the codebase. Consistency across the project is more important than personal preference.
+
+### Naming Conventions
+
+- Variables and functions: `camelCase`
+- Types, interfaces, and classes: `PascalCase`
+- Constants: `UPPER_SNAKE_CASE`
+- File names: `kebab-case` for utilities, `PascalCase` for React components
+- Boolean variables: prefix with `is`, `has`, `should`, `can` (e.g. `isLoading`, `hasAccess`)
+- Event handlers: prefix with `handle` (e.g. `handleSubmit`, `handleClick`)
+- Names must be descriptive. No single-letter variables outside of loop indices. No abbreviations unless universally understood (e.g. `id`, `url`).
 
 ### TypeScript
 
@@ -46,6 +56,22 @@ Oxy serves billions of users. All code must be professional, production-grade, a
 - Validate and sanitize all external input. Guard against injection (SQL, XSS, command).
 - Use parameterized queries for all database operations.
 - Apply the principle of least privilege for API keys and service accounts.
+
+### Testing
+
+- Write tests for business logic, API endpoints, and complex utilities.
+- Test behavior, not implementation. Tests should not break when refactoring internals.
+- Use descriptive test names that explain the scenario and expected outcome.
+- No test-only hacks in production code. If code is hard to test, improve its design.
+
+## Git and PR Conventions
+
+- Commit messages: concise, imperative mood, focused on "why" not "what" (e.g. "Fix race condition in session refresh" not "Updated auth.ts").
+- One logical change per commit. Do not mix unrelated changes.
+- PR titles: short and descriptive (under 70 characters).
+- PR descriptions: summary of what changed and why, plus a test plan.
+- Never force-push to shared branches. Rebase only on local/feature branches.
+- Delete branches after merge.
 
 ## Infrastructure Conventions
 
