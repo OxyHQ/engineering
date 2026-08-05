@@ -1,101 +1,77 @@
-# engineering
+<p align="center">
+  <b>Oxy engineering standards</b><br>
+  How we write code, in one vendor neutral file that every AI coding agent and every human reads.
+</p>
 
-Centralized [Claude Code](https://claude.ai/claude-code) configuration for the Oxy organization. One repo, one install — every Oxy developer gets the same engineering standards automatically.
+<p align="center">
+  <img alt="AGENTS.md" src="https://img.shields.io/badge/format-AGENTS.md-440151?style=flat-square">
+  <img alt="bun" src="https://img.shields.io/badge/package%20manager-bun-440151?style=flat-square&logo=bun&logoColor=white">
+</p>
 
-## Prerequisites
+---
 
-- [Claude Code](https://claude.ai/claude-code) installed
-- `sudo` access (for org-level config)
+## The convention
 
-## Setup
+**[`AGENTS.md`](AGENTS.md) is the single source of truth.** It is plain markdown with no vendor lock in: Claude Code, Codex, Cursor, Copilot and others read it directly.
+
+Claude Code additionally reads `CLAUDE.md`, so each repository carries a shim whose only meaningful line is:
+
+```
+@AGENTS.md
+```
+
+Nothing else goes in `CLAUDE.md`. Two files that can disagree will eventually disagree, and the agent will follow the wrong one.
+
+## Adopting it in a repository
 
 ```bash
-git clone https://github.com/OxyHQ/engineering.git
-cd engineering
-./install.sh
+curl -O https://raw.githubusercontent.com/OxyHQ/engineering/main/AGENTS.md
+curl -O https://raw.githubusercontent.com/OxyHQ/engineering/main/CLAUDE.md
 ```
 
-To install only org standards (without overwriting your personal config):
+Commit both at the repository root. Add your project specific rules **below** the standards in your own `AGENTS.md`, or in a deeper `AGENTS.md` closer to the code they describe.
 
-```bash
-./install.sh --org-only
-```
+## How layering works
 
-## Structure
+Agents load every `AGENTS.md` from the repository root down to the working directory and stack them. A file deeper in the tree therefore carries **only its own delta**.
 
-```
-engineering/
-├── org/CLAUDE.md        # Org-wide standards → /etc/claude-code/CLAUDE.md
-├── personal/CLAUDE.md   # Personal defaults  → ~/.claude/CLAUDE.md
-├── install.sh           # One-command setup
-└── README.md
-```
+| Level | Holds |
+|---|---|
+| Machine or home directory | Universal standards, the ones in this repo |
+| Repository root | What this project is, its architecture, its non obvious rules |
+| Subdirectory | Only what differs for that package or app |
 
-## How It Works
+Never copy a parent's section into a child. When the parent changes, the stale copy is what the agent follows.
 
-Claude Code loads configuration from three layers (highest priority first):
+## What belongs in these files, and what does not
 
-| Layer | Location | Scope |
-|-------|----------|-------|
-| Managed policy | `/etc/claude-code/CLAUDE.md` (Linux) or `/Library/Application Support/ClaudeCode/CLAUDE.md` (macOS) | All projects, all users on machine. Cannot be excluded. |
-| User | `~/.claude/CLAUDE.md` | All projects for this user. Personal preferences. |
-| Project | `./CLAUDE.md` in repo root | That project only. Committed to git with the project. |
+<table>
+<tr>
+<td valign="top" width="50%">
 
-- **`org/CLAUDE.md`** — Shared engineering standards: code quality, TypeScript, React, security, infrastructure conventions. Deployed to the managed policy location. Every Oxy developer gets these and they cannot be excluded.
-- **`personal/CLAUDE.md`** — Sensible defaults for individual workflow preferences. Developers can customize their own copy after install.
+**Yes**
 
-## Updating
+- Durable rules and conventions
+- Architecture decisions and their reasons
+- Traps that cost someone a day, written as a rule
+- Commands that are not guessable from the tree
 
-Pull the latest and re-run:
+</td>
+<td valign="top" width="50%">
 
-```bash
-cd engineering
-git pull
-./install.sh
-```
+**No**
 
-## Adding Project-Level Config
+- Version numbers. `package.json` is the truth
+- Changelogs or "fixed in commit X". Git is the truth
+- Status updates and pending task lists
+- Secrets, tokens, internal hostnames, infrastructure detail
 
-Each Oxy repo can have its own `CLAUDE.md` at the repo root for project-specific instructions. This is layered on top of org and personal configs automatically.
-
-A good project-level `CLAUDE.md` should cover:
-
-- What the project does (one-liner)
-- How to install dependencies and run locally
-- How to run tests
-- Key architecture decisions specific to this project
-- Any project-specific conventions that differ from org standards
-
-Example:
-
-```markdown
-# Mention
-
-Real-time social mention tracking service.
-
-## Development
-
-- `npm install` to install dependencies
-- `npm run dev` to start the development server
-- `npm test` to run the test suite
-
-## Architecture
-
-- Express API server with MongoDB (see org standards for DB naming)
-- WebSocket layer for real-time mention delivery
-- Redis for caching and pub/sub
-```
-
-## Uninstall
-
-```bash
-sudo rm /etc/claude-code/CLAUDE.md        # Linux
-# sudo rm "/Library/Application Support/ClaudeCode/CLAUDE.md"  # macOS
-rm ~/.claude/CLAUDE.md
-```
+</td>
+</tr>
+</table>
 
 ## Contributing
 
-1. Edit the relevant file in `org/` or `personal/`
-2. Open a PR with a clear description of what changed and why
-3. After merge, all developers should `git pull && ./install.sh`
+If a rule here cost you time, or is wrong, open a pull request. Rules that never get questioned turn into folklore.
+
+Building on Oxy starts at the [platform repository](https://github.com/OxyHQ/oxy), and the ecosystem is listed on the [organisation page](https://github.com/OxyHQ).
